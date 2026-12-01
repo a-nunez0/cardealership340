@@ -8,7 +8,8 @@
     "dev": "node --watch server.js",
     "db:setup": "node scripts/setup-db.js",
     "db:seed": "node scripts/seed-db.js",
-    "start:render": "npm run db:setup && npm run db:seed && npm start"
+    "start:render": "npm run db:setup && npm run db:seed && npm start",
+    "test": "node --test"
   },
   "repository": {
     "type": "git",
