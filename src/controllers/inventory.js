@@ -63,7 +63,7 @@ export function inventoryRoutes(db) {
         if (error.code === "23505") return res.status(422).render("staff/new", { title: "Add vehicle", categories, values: v, error: "That stock number is already in use." });
         throw error;
       }
-      req.session.flash = "Vehicle added successfully.";
+      req.session.flash = "Vehicle added.";
       res.redirect(303, "/staff/inventory");
     },
     async addCategory(req, res) {
@@ -72,7 +72,7 @@ export function inventoryRoutes(db) {
       if (!name || name.length > 50 || !slug || slug.length > 50) throw new HttpError(422, "Enter a valid category name (up to 50 characters).");
       const result = await inventory.createCategory(db, name, slug);
       if (!result) throw new HttpError(409, "That category already exists.");
-      req.session.flash = "Category added successfully.";
+      req.session.flash = "Category added.";
       res.redirect(303, "/staff/inventory");
     },
     async staff(_req, res) {
@@ -95,14 +95,14 @@ export function inventoryRoutes(db) {
       if (!(await inventory.updateVehicle(db, vehicle.id, values))) {
         throw new HttpError(404, "Vehicle not found.");
       }
-      req.session.flash = "Vehicle updated successfully.";
+      req.session.flash = "Vehicle updated.";
       res.redirect(303, "/staff/inventory");
     },
     async remove(req, res) {
       if (!(await inventory.deleteVehicle(db, vehicleId(req.params.id)))) {
         throw new HttpError(404, "Vehicle not found.");
       }
-      req.session.flash = "Vehicle deleted successfully.";
+      req.session.flash = "Vehicle deleted.";
       res.redirect(303, "/staff/inventory");
     },
   };
