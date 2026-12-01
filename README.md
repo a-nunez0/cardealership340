@@ -56,7 +56,29 @@ password hashes and a role. PostgreSQL also stores the Express sessions.
 
 ## Known limitations
 
-- Reviews, category editing/deletion, user management, system activity and inventory pagination remain pending.
+- Reviews, category editing/deletion, user management, and system activity remain pending.
 - Verify the pgAdmin ERD and current Render deployment before submission.
 - Sample inventory uses illustrative vehicle photos. Photo credits and source links
   appear on the listing pages.
+
+## Project progress checklist
+
+Implemented in source (runtime verification still required):
+- [x] MVC, PostgreSQL, EJS and Express
+- [x] Login, registration, password hashing and sessions
+- [x] Role-based access and CSRF form tokens
+- [x] Vehicle create/read/update/delete and server validation
+- [x] Category creation and browsing
+- [x] Custom 404 and 500 responses
+- [x] Peer review: inquiry inbox and status management
+- [x] Peer review: redirect after inquiry submission
+- [x] Peer review: available-only public inventory
+- [x] Peer review: automated tests, CI and README refresh
+- [x] Public inventory pagination (six vehicles per page)
+- [x] One-time flash messages for successful staff actions
+- [ ] Verify CI and deployed workflows on Render
+- [ ] Compare remaining features with original assignment rubric
+- [ ] Category edit/delete, if required
+- [ ] Confirm ERD and submission deliverables
+
+Next session: verify the checklist against the rubric before adding optional reviews, user management or activity tracking.
