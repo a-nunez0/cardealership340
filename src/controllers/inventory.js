@@ -26,9 +26,11 @@ export function inventoryRoutes(db) {
       if (selected && !categories.some(({ slug }) => slug === selected)) {
         throw new HttpError(404, "Category not found.");
       }
-      const vehicles = await inventory.browse(db, selected);
+      const raw = req.query.page;
+      const requested = typeof raw === "string" && /^[1-9]\d*$/.test(raw) && Number.isSafeInteger(Number(raw)) ? Number(raw) : 1;
+      const { vehicles, page, totalPages } = await inventory.browsePage(db, selected, requested);
       const title = categories.find(({ slug }) => slug === selected)?.name ?? "Inventory";
-      res.render("inventory/browse", { title, vehicles, categories, selected });
+      res.render("inventory/browse", { title, vehicles, categories, selected, page, totalPages });
     },
     async detail(req, res) {
       const vehicle = await getVehicle(req.params.id);
@@ -61,6 +63,7 @@ export function inventoryRoutes(db) {
         if (error.code === "23505") return res.status(422).render("staff/new", { title: "Add vehicle", categories, values: v, error: "That stock number is already in use." });
         throw error;
       }
+      req.session.flash = "Vehicle added successfully.";
       res.redirect(303, "/staff/inventory");
     },
     async addCategory(req, res) {
@@ -69,6 +72,7 @@ export function inventoryRoutes(db) {
       if (!name || name.length > 50 || !slug || slug.length > 50) throw new HttpError(422, "Enter a valid category name (up to 50 characters).");
       const result = await inventory.createCategory(db, name, slug);
       if (!result) throw new HttpError(409, "That category already exists.");
+      req.session.flash = "Category added successfully.";
       res.redirect(303, "/staff/inventory");
     },
     async staff(_req, res) {
@@ -91,12 +95,14 @@ export function inventoryRoutes(db) {
       if (!(await inventory.updateVehicle(db, vehicle.id, values))) {
         throw new HttpError(404, "Vehicle not found.");
       }
+      req.session.flash = "Vehicle updated successfully.";
       res.redirect(303, "/staff/inventory");
     },
     async remove(req, res) {
       if (!(await inventory.deleteVehicle(db, vehicleId(req.params.id)))) {
         throw new HttpError(404, "Vehicle not found.");
       }
+      req.session.flash = "Vehicle deleted successfully.";
       res.redirect(303, "/staff/inventory");
     },
   };
