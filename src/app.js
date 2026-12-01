@@ -50,6 +50,15 @@ export default function createApp({ db, secret, production = false }) {
     cookie: { httpOnly: true, secure: production, sameSite: "lax", maxAge: 8 * 60 * 60 * 1000 },
   }));
   app.use(loadUser(db));
+  app.use((req, res, next) => {
+    res.locals.flash = null;
+    if (req.method === "GET" && req.session.flash) {
+      res.locals.flash = req.session.flash;
+      delete req.session.flash;
+      res.set("Cache-Control", "no-store");
+    }
+    next();
+  });
 
   app.get("/", inventory.home);
   app.get("/vehicles", inventory.browse);
