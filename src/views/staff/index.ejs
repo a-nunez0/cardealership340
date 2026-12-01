@@ -1,5 +1,6 @@
 <%- include("../partials/header") %>
 <h1>Manage inventory</h1>
+<p><a class="button" href="/staff/inquiries">Manage inquiries</a></p>
 <% if (user.role === "owner") { %>
   <p><a class="button" href="/staff/inventory/new">Add vehicle</a></p>
   <details class="panel" style="margin: 1rem 0">
@@ -17,7 +18,7 @@
   <% for (const vehicle of vehicles) { %>
     <li class="panel staff-row">
       <div>
-        <h2><a href="/vehicles/<%= vehicle.id %>"><%= vehicle.year %> <%= vehicle.make %> <%= vehicle.model %></a></h2>
+        <h2><a href="/staff/inventory/<%= vehicle.id %>/edit"><%= vehicle.year %> <%= vehicle.make %> <%= vehicle.model %></a></h2>
         <p><%= vehicle.stock_number %> · <%= money.format(vehicle.price) %> · <%= vehicle.availability %></p>
       </div>
       <a href="/staff/inventory/<%= vehicle.id %>/edit">Edit vehicle</a>
