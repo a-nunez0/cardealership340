@@ -68,6 +68,9 @@ export default function createApp({ db, secret, production = false }) {
   app.get("/account", requireUser, formToken, accounts.account);
   app.post("/logout", requireUser, verifyFormToken, accounts.logout);
 
+  app.get("/staff/inquiries", requireUser, staff, formToken, inquiries.inbox);
+  app.post("/staff/inquiries/:id/status", requireUser, staff, verifyFormToken, inquiries.updateStatus);
+
   app.get("/staff/inventory", requireUser, staff, formToken, inventory.staff);
   app.get("/staff/inventory/new", requireUser, requireRole("owner"), formToken, inventory.newPage);
   app.post("/staff/inventory/new", requireUser, requireRole("owner"), verifyFormToken, formToken, inventory.create);
