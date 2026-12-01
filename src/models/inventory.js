@@ -20,10 +20,10 @@ export async function featured(db) {
   return rows;
 }
 
-export async function browse(db, category = null) {
+export async function browse(db, category = null, includeUnavailable = false) {
   const { rows } = await db.query(
-    listing + " WHERE ($1::text IS NULL OR c.slug = $1) ORDER BY v.id",
-    [category],
+    listing + " WHERE ($1::text IS NULL OR c.slug = $1) AND ($2::boolean OR v.availability = 'available') ORDER BY v.id",
+    [category, includeUnavailable],
   );
   return rows;
 }
