@@ -46,11 +46,17 @@ and may have multiple photos. Deleting a vehicle cascades to its photos. Categor
 deletion is restricted while vehicles reference the category. Accounts store bcrypt
 password hashes and a role. PostgreSQL also stores the Express sessions.
 
+## Implemented workflows
+
+- Public contact and service forms save inquiries and redirect after submission.
+- Owners and employees can review inquiries and update their status at `/staff/inquiries`.
+- Owners can add vehicles and categories; staff can edit inventory and owners can delete vehicles.
+- Public inventory shows available vehicles only; staff can manage all statuses.
+- Run `npm test` for automated regression tests.
+
 ## Known limitations
 
-- Contact messages, reviews, and the service request workflow are pending.
-- Owner tools for adding vehicles, managing categories, managing users, and viewing
-  system activity are pending.
-- The pgAdmin ERD and Render deployment are pending.
+- Reviews, category editing/deletion, user management, system activity and inventory pagination remain pending.
+- Verify the pgAdmin ERD and current Render deployment before submission.
 - Sample inventory uses illustrative vehicle photos. Photo credits and source links
   appear on the listing pages.
