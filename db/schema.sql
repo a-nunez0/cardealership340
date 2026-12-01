@@ -70,4 +70,7 @@ CREATE TABLE IF NOT EXISTS inquiries (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS status varchar(12) NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'in_progress', 'closed'));
+CREATE INDEX IF NOT EXISTS inquiries_status_idx ON inquiries(status, created_at);
+
 COMMIT;
