@@ -1,0 +1,24 @@
+<%- include("../partials/header") %>
+<h1>Manage inquiries</h1>
+<p><a href="/staff/inventory">Back to inventory</a></p>
+<% if (!inquiries.length) { %><p>No inquiries yet.</p><% } %>
+<% for (const item of inquiries) { %>
+<section class="panel">
+<h2><%= item.kind %> — <%= item.name %></h2>
+<p><%= item.email %> · <%= item.phone || "No phone" %></p>
+<p><%= item.vehicle || "" %></p>
+<p><%= item.message %></p>
+<p><%= new Date(item.created_at).toLocaleString() %></p>
+<form method="post" action="/staff/inquiries/<%= item.id %>/status">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<label for="status-<%= item.id %>">Status</label>
+<select id="status-<%= item.id %>" name="status">
+<% for (const [value, label] of [["new","New"],["in_progress","In progress"],["closed","Closed"]]) { %>
+<option value="<%= value %>" <%= item.status === value ? "selected" : "" %>><%= label %></option>
+<% } %>
+</select>
+<button class="button">Update status</button>
+</form>
+</section>
+<% } %>
+<%- include("../partials/footer") %>
