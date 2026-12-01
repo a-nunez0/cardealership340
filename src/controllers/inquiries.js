@@ -22,6 +22,7 @@ export function inquiryRoutes(db) {
       if (!Number.isInteger(id) || id < 1 || id > 2147483647 || !["new", "in_progress", "closed"].includes(status)) throw new HttpError(422, "Invalid inquiry or status.");
       const { rowCount } = await db.query("UPDATE inquiries SET status = $1 WHERE id = $2", [status, id]);
       if (!rowCount) throw new HttpError(404, "Inquiry not found.");
+      req.session.flash = "Inquiry status updated successfully.";
       res.redirect(303, "/staff/inquiries");
     },
     async submit(req, res) {
