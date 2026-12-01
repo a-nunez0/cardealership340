@@ -39,3 +39,17 @@ test("invalid inventory price rejected", async () => {
   const routes = inventoryRoutes({query:async()=>({rows:[{id:1}]})});
   await routes.update({params:{id:"1"},body:{price:"-1",description:"Test",availability:"available"}},{status(code){assert.equal(code,422);return this;},render(){}});
 });
+
+test("login rejects wrong password and establishes session for valid credentials", async () => {
+  const { accountRoutes } = await import("../src/controllers/accounts.js");
+  const bcrypt = (await import("bcryptjs")).default;
+  const password = "example-password";
+  const hash = await bcrypt.hash(password, 4);
+  const routes = accountRoutes({query:async()=>({rows:[{id:7,password_hash:hash}]})},"sid");
+  const req = {body:{email:"test@example.com",password:"wrong-password"},session:{regenerate(cb){cb();},save(cb){cb();}}};
+  await routes.login(req,{status(code){assert.equal(code,401);return this;},render(){}});
+  assert.equal(req.session.userId,undefined);
+  req.body.password=password;
+  await routes.login(req,{redirect(code,path){assert.equal(code,303);assert.equal(path,"/account");}});
+  assert.equal(req.session.userId,7);
+});
