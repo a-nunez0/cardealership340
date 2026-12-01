@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { inquiryRoutes } from "../src/controllers/inquiries.js";
+import { browse } from "../src/models/inventory.js";
+import { requireRole, verifyFormToken } from "../src/middleware/security.js";
+import { inventoryRoutes } from "../src/controllers/inventory.js";
+
+test("valid inquiry redirects and success is consumed once", async () => {
+  let inserts = 0;
+  const routes = inquiryRoutes({query: async () => { inserts++; }});
+  const req = {path:"/contact", session:{}, body:{name:"Test", email:"test@example.com", message:"Hello"}};
+  await routes.submit(req, {redirect: (status,path) => {assert.equal(status,303); assert.equal(path,"/contact");}});
+  const seen = [];
+  const res = {status(){return this;}, render(_view,data){seen.push(data.success);}};
+  routes.contact(req,res); routes.contact(req,res);
+  assert.deepEqual(seen,[true,false]); assert.equal(inserts,1);
+});
+test("invalid inquiry is rejected before insertion", async () => {
+  const routes = inquiryRoutes({query: async () => assert.fail("unexpected insert")});
+  await routes.submit({path:"/contact",body:{name:"Test",email:"bad",message:"Hi"}},{status(code){assert.equal(code,422);return this;},render(){}});
+});
+test("public inventory requests available vehicles; staff can see all", async () => {
+  const calls = [];
+  const db = {query: async (sql,args) => {calls.push([sql,args]);return {rows:[]};}};
+  await browse(db); await browse(db,null,true);
+  assert.match(calls[0][0], /availability = 'available'/);
+  assert.deepEqual(calls[0][1],[null,false]);
+  assert.deepEqual(calls[1][1],[null,true]);
+});
+test("customer cannot access staff role", () => {
+  assert.throws(() => requireRole("owner","employee")({}, {locals:{user:{role:"customer"}}},()=>assert.fail()), {status:403});
+  requireRole("owner","employee")({}, {locals:{user:{role:"employee"}}},()=>{});
+});
+test("invalid form token rejected", () => {
+  assert.throws(()=>verifyFormToken({session:{csrfToken:"a".repeat(64)},body:{_csrf:"b".repeat(64)}},{},()=>assert.fail()),{status:403});
+  verifyFormToken({session:{csrfToken:"a".repeat(64)},body:{_csrf:"a".repeat(64)}},{},()=>{});
+});
+test("invalid inventory price rejected", async () => {
+  const routes = inventoryRoutes({query:async()=>({rows:[{id:1}]})});
+  await routes.update({params:{id:"1"},body:{price:"-1",description:"Test",availability:"available"}},{status(code){assert.equal(code,422);return this;},render(){}});
+});
