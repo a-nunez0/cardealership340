@@ -71,3 +71,12 @@ export async function createVehicle(db, v) {
   );
   return rows[0].id;
 }
+
+export async function browsePage(db, category, page, size = 6) {
+  const filter = " WHERE ($1::text IS NULL OR c.slug = $1) AND v.availability = 'available'";
+  const { rows: counts } = await db.query("SELECT count(*) AS total FROM vehicles v JOIN categories c ON c.id = v.category_id" + filter, [category]);
+  const totalPages = Math.max(1, Math.ceil(Number(counts[0].total) / size));
+  const current = Math.min(page, totalPages);
+  const { rows } = await db.query(listing + filter + " ORDER BY v.id LIMIT $2 OFFSET $3", [category, size, (current - 1) * size]);
+  return { vehicles: rows, page: current, totalPages };
+}
