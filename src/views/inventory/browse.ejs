@@ -2,4 +2,12 @@
 <h1><%= title %></h1>
 <%- include("../partials/categories") %>
 <section aria-label="Vehicle listings"><%- include("../partials/cards") %></section>
+<% if (totalPages > 1) { %>
+<nav aria-label="Inventory pagination">
+  <% const base = selected ? "/vehicles/category/" + encodeURIComponent(selected) : "/vehicles"; %>
+  <% if (page > 1) { %><a class="button" href="<%= base %>?page=<%= page - 1 %>">Previous</a><% } %>
+  <span>Page <%= page %> of <%= totalPages %></span>
+  <% if (page < totalPages) { %><a class="button" href="<%= base %>?page=<%= page + 1 %>">Next</a><% } %>
+</nav>
+<% } %>
 <%- include("../partials/footer") %>
