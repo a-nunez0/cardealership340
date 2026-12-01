@@ -32,6 +32,7 @@ export function inventoryRoutes(db) {
     },
     async detail(req, res) {
       const vehicle = await getVehicle(req.params.id);
+      if (vehicle.availability !== "available") throw new HttpError(404, "Vehicle not found.");
       const images = await inventory.vehicleImages(db, vehicle.id);
       res.render("inventory/detail", { title: `${vehicle.year} ${vehicle.make} ${vehicle.model}`, vehicle, images });
     },
@@ -46,12 +47,12 @@ export function inventoryRoutes(db) {
       const categories = await inventory.staffCategories(db);
       const valid = categories.some(c => String(c.id) === v.category_id)
         && /^[A-Za-z0-9-]{1,20}$/.test(v.stock_number)
-        && /^\\d{4}$/.test(v.year) && Number(v.year) >= 1886 && Number(v.year) <= 2100
+        && /^\d{4}$/.test(v.year) && Number(v.year) >= 1886 && Number(v.year) <= 2100
         && v.make.length > 0 && v.make.length <= 60 && v.model.length > 0 && v.model.length <= 60
-        && /^\\d{1,9}$/.test(v.mileage) && Number(v.mileage) <= 2147483647
+        && /^\d{1,9}$/.test(v.mileage) && Number(v.mileage) <= 2147483647
         && v.transmission.length > 0 && v.transmission.length <= 30
         && v.drivetrain.length > 0 && v.drivetrain.length <= 20
-        && /^\\d{1,8}(\\.\\d{1,2})?$/.test(v.price) && Number(v.price) > 0
+        && /^\d{1,8}(\.\d{1,2})?$/.test(v.price) && Number(v.price) > 0
         && v.description.length > 0 && v.description.length <= 2000;
       if (!valid) return res.status(422).render("staff/new", { title: "Add vehicle", categories, values: v, error: "Please check all fields and try again." });
       try {
@@ -71,7 +72,7 @@ export function inventoryRoutes(db) {
       res.redirect(303, "/staff/inventory");
     },
     async staff(_req, res) {
-      const vehicles = await inventory.browse(db);
+      const vehicles = await inventory.browse(db, null, true);
       res.render("staff/index", { title: "Manage inventory", vehicles });
     },
     async edit(req, res) {
