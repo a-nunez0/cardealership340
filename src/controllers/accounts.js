@@ -36,7 +36,7 @@ export function accountRoutes(db, cookieName) {
       }
 
       await establishSession(req, account.id);
-      return res.redirect(303, "/account");
+      return res.redirect(303, account.role === "customer" ? "/vehicles" : "/staff/work");
     },
     async register(req, res) {
       const name = field(req.body, "name");
@@ -55,7 +55,7 @@ export function accountRoutes(db, cookieName) {
       }
 
       await establishSession(req, account.id);
-      return res.redirect(303, "/account");
+      return res.redirect(303, "/vehicles");
     },
     async logout(req, res) {
       await promisify(req.session.destroy.bind(req.session))();
