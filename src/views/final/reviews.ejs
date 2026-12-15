@@ -1,0 +1,5 @@
+<%- include("../partials/header") %>
+<h1>Reviews: <%= vehicle.make %> <%= vehicle.model %></h1><a href="/vehicles/<%= vehicle.id %>">Back to vehicle</a>
+<% if(user){ %><form class="panel" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Rating <select name="rating"><% for(let i=1;i<=5;i++){ %><option><%= i %></option><% } %></select></label><label>Review <textarea name="body" required maxlength="2000"><%= reviews.find(r=>r.user_id===user.id)?.body || "" %></textarea></label><button>Save review</button></form><% } else { %><a href="/login">Sign in to review</a><% } %>
+<% reviews.forEach(r=>{ %><article class="panel"><h2><%= r.name %> — <%= r.rating %>/5</h2><p><%= r.body %></p><% if(user&&(user.id===r.user_id||user.role!=="customer")){ %><form method="post" action="/reviews/<%= r.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button>Delete review</button></form><% } %></article><% }) %>
+<%- include("../partials/footer") %>

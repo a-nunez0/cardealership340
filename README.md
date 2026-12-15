@@ -56,7 +56,7 @@ password hashes and a role. PostgreSQL also stores the Express sessions.
 
 ## Known limitations
 
-- Reviews, category editing/deletion, user management, and system activity remain pending.
+- Reviews, authenticated service history, staff moderation, category editing/deletion and owner role management are implemented in source; runtime testing is pending.
 - Verify the pgAdmin ERD and current Render deployment before submission.
 - Sample inventory uses illustrative vehicle photos. Photo credits and source links
   appear on the listing pages.
@@ -78,7 +78,10 @@ Implemented in source (runtime verification still required):
 - [x] One-time flash messages for successful staff actions
 - [ ] Verify CI and deployed workflows on Render
 - [ ] Compare remaining features with original assignment rubric
-- [ ] Category edit/delete, if required
+- [x] Category edit/delete
+- [x] Customer reviews and staff moderation
+- [x] Authenticated service history and status progression
+- [x] Owner user role management
 - [ ] Confirm ERD and submission deliverables
 
-Next session: verify the checklist against the rubric before adding optional reviews, user management or activity tracking.
+Final demo: sign in as a customer, open a vehicle review page, submit a review and service request; sign in as employee to advance the request and moderate reviews; sign in as owner to manage categories and user roles. The assignment demo password is configured through DEMO_PASSWORD.

@@ -73,4 +73,20 @@ CREATE TABLE IF NOT EXISTS inquiries (
 ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS status varchar(12) NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'in_progress', 'closed'));
 CREATE INDEX IF NOT EXISTS inquiries_status_idx ON inquiries(status, created_at);
 
+CREATE TABLE IF NOT EXISTS reviews (
+ id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ vehicle_id integer NOT NULL REFERENCES vehicles(id) ON DELETE CASCADE,
+ rating integer NOT NULL CHECK (rating BETWEEN 1 AND 5),
+ body varchar(2000) NOT NULL,
+ UNIQUE(user_id,vehicle_id)
+);
+CREATE TABLE IF NOT EXISTS service_requests (
+ id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ vehicle varchar(120) NOT NULL,
+ message varchar(2000) NOT NULL,
+ status varchar(20) NOT NULL DEFAULT 'submitted' CHECK(status IN ('submitted','in_progress','completed')),
+ created_at timestamptz NOT NULL DEFAULT now()
+);
 COMMIT;

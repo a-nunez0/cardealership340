@@ -3,6 +3,7 @@ import connectPgSimple from "connect-pg-simple";
 import express from "express";
 import rateLimit from "express-rate-limit";
 import session from "express-session";
+import { finalRoutes } from "./controllers/final.js";
 import { accountRoutes } from "./controllers/accounts.js";
 import { inventoryRoutes } from "./controllers/inventory.js";
 import { inquiryRoutes } from "./controllers/inquiries.js";
@@ -88,6 +89,7 @@ export default function createApp({ db, secret, production = false }) {
   app.post("/staff/inventory/:id/edit", requireUser, staff, verifyFormToken, formToken, inventory.update);
   app.post("/staff/inventory/:id/delete", requireUser, requireRole("owner"), verifyFormToken, inventory.remove);
 
+  finalRoutes(app, db);
   app.use((_req, _res, next) => next(new HttpError(404, "Page not found.")));
   app.use((error, _req, res, next) => {
     if (res.headersSent) return next(error);
