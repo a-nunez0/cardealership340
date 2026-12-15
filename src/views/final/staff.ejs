@@ -1,11 +1,13 @@
 <%- include("../partials/header") %>
 <h1>Staff dashboard</h1>
-<p>
-<a href="/staff/inventory">Inventory</a> | <a href="/staff/inquiries">Inquiries</a>
-</p>
+<div class="dashboard-links">
+<a class="button" href="/staff/inventory">Manage inventory</a>
+<a class="button" href="/staff/inquiries">Manage inquiries</a>
+</div>
 <p>Vehicles: <%= totals.vehicles %> | Inquiries: <%= totals.inquiries %> |
 Open service requests: <%= totals.open_requests %></p>
 <h2>Service requests (<%= requests.length %>)</h2>
+<% if (!requests.length) { %><p class="empty">No service requests yet.</p><% } %>
 <% requests.forEach(serviceRequest =>{ %>
 <article class="panel">
 <p><%= serviceRequest.name %> — <%= serviceRequest.vehicle %> — <%= serviceRequest.status.replaceAll("_"," ") %>
@@ -18,24 +20,25 @@ Open service requests: <%= totals.open_requests %></p>
   <label>Service notes (visible to customer)
     <textarea name="notes" required maxlength="2000"><%= serviceRequest.staff_notes || "" %></textarea>
   </label>
-  <button>Save notes</button>
+  <button class="button" type="submit">Save notes</button>
 </form>
 <% if(serviceRequest.status!=="completed"){ %>
 <form method="post" action="/staff/requests/<%= serviceRequest.id %>">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-<button>Advance status</button>
+<button class="button" type="submit"><%= serviceRequest.status === "submitted" ? "Mark in progress" : "Mark completed" %></button>
 </form>
 <% } %>
 </article>
 <% }) %>
 <h2>Reviews (<%= reviews.length %>)</h2>
+<% if (!reviews.length) { %><p class="empty">No reviews yet.</p><% } %>
 <% reviews.forEach(review =>{ %>
 <article class="panel">
 <p><%= review.name %> — <%= review.rating %>/5 — <%= review.body %>
 </p>
 <form method="post" action="/reviews/<%= review.id %>/delete">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-<button>Delete review</button>
+<button class="button danger" type="submit">Delete review</button>
 </form>
 </article>
 <% }) %>
@@ -47,11 +50,11 @@ Open service requests: <%= totals.open_requests %></p>
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 <label>Name <input name="name" value="<%= category.name %>" required maxlength="50">
 </label>
-<button>Save</button>
+<button class="button" type="submit">Save</button>
 </form>
 <form method="post" action="/staff/categories/<%= category.id %>/delete">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-<button>Delete</button>
+<button class="button danger" type="submit">Delete</button>
 </form>
 </article>
 <% }) %>
@@ -67,7 +70,7 @@ Open service requests: <%= totals.open_requests %></p>
 <option value="customer" <%= account.role==="customer"?"selected":"" %>>Customer</option>
 <option value="employee" <%= account.role==="employee"?"selected":"" %>>Employee</option>
 </select>
-<button>Save role</button>
+<button class="button" type="submit">Save role</button>
 </form>
 <% } %>
 </article>

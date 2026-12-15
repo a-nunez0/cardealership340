@@ -74,3 +74,15 @@ form .button { margin-top: .4rem; }
 @media (max-width: 42rem) {
   .detail { grid-template-columns: 1fr; }
 }
+
+/* Shared form and dashboard presentation. */
+button { font: inherit; }
+form label > input, form label > select, form label > textarea { display: block; margin-top: .35rem; }
+textarea { min-height: 6rem; resize: vertical; }
+.panel + .panel, .panel + h2, .panel form + form { margin-top: 1rem; }
+.panel p { overflow-wrap: anywhere; }
+.section-stack { display: grid; gap: 1rem; margin-block: 1rem 2rem; }
+.dashboard-links { display: flex; flex-wrap: wrap; gap: .65rem; margin-bottom: 1rem; }
+input[type="checkbox"] { width: auto; }
+form label > input[type="checkbox"] { display: inline; margin: 0; }
+.category-add { margin: 1rem 0; }

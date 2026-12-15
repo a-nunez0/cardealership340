@@ -17,9 +17,9 @@ export function finalRoutes(app, db) {
   [id(req.params.id)]))[0];
  if(!vehicle) throw new HttpError(404,"Vehicle not found.");
  const reviews=await query(db,
-   `SELECT r.*,currentUser.name
+   `SELECT r.*,reviewer.name
     FROM reviews r
-    JOIN users currentUser ON currentUser.id=r.user_id
+    JOIN users reviewer ON reviewer.id=r.user_id
     WHERE vehicle_id=$1
     ORDER BY r.id DESC`,[vehicle.id]);
  res.render("final/reviews",{title:"Vehicle reviews",vehicle,reviews});

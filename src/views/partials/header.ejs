@@ -13,7 +13,7 @@
       <nav aria-label="Main navigation">
         <a href="/vehicles">Inventory</a>
         <a href="/contact">Contact</a>
-        <a href="/service">Service</a>
+        <% if (!user) { %><a href="/service">Service</a><% } %>
         <% if (user && user.role !== "customer") { %><a href="/staff/inventory">Manage inventory</a><% } %>
         <% if (user) { %><a href="/account">My account</a><a href="/requests">Service history</a><% if (user.role !== "customer") { %><a href="/staff/work">Staff dashboard</a><% } %>
         <% } else { %><a href="/login">Sign in</a><% } %>

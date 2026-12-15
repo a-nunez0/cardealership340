@@ -3,7 +3,7 @@
 <p><a class="button" href="/staff/inquiries">Manage inquiries</a></p>
 <% if (user.role === "owner") { %>
   <p><a class="button" href="/staff/inventory/new">Add vehicle</a></p>
-  <details class="panel" style="margin: 1rem 0">
+  <details class="panel category-add">
     <summary>Add category</summary>
     <form method="post" action="/staff/categories">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">

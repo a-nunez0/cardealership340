@@ -1,10 +1,10 @@
 <%- include("../partials/header") %>
 <h1>Reviews: <%= vehicle.make %> <%= vehicle.model %>
 </h1>
-<a href="/vehicles/<%= vehicle.id %>">Back to vehicle</a>
+<a class="back" href="/vehicles/<%= vehicle.id %>">← Back to vehicle</a>
 <% if(user){ %>
 <% const ownReview = reviews.find(review => review.user_id === user.id); %>
-<form class="panel" method="post">
+<form class="panel form-panel" method="post">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 <label>Rating <select name="rating">
 <% for(let i=1;i<=5;i++){ %>
@@ -16,11 +16,13 @@
 <label>Review <textarea name="body" required maxlength="2000"><%= ownReview?.body || "" %>
 </textarea>
 </label>
-<button>Save review</button>
+<button class="button" type="submit"><%= ownReview ? "Update review" : "Submit review" %></button>
 </form>
 <% } else { %>
 <a href="/login">Sign in to review</a>
 <% } %>
+<h2>Customer reviews</h2>
+<% if (!reviews.length) { %><p class="empty">No reviews yet.</p><% } %>
 <% reviews.forEach(review=>{ %>
 <article class="panel">
 <h2><%= review.name %> — <%= review.rating %>/5</h2>
@@ -29,7 +31,7 @@
 <% if(user&&(user.id===review.user_id||user.role!=="customer")){ %>
 <form method="post" action="/reviews/<%= review.id %>/delete">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-<button>Delete review</button>
+<button class="button danger" type="submit">Delete review</button>
 </form>
 <% } %>
 </article>

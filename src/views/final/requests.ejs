@@ -1,14 +1,16 @@
 <%- include("../partials/header") %>
 <h1>Service history</h1>
-<form class="panel" method="post">
+<form class="panel form-panel" method="post">
+<h2>Request vehicle service</h2>
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 <label>Vehicle <input name="vehicle" required maxlength="120">
 </label>
-<label>Service needed <textarea name="message" required maxlength="2000">
-</textarea>
+<label>Service needed <textarea name="message" required maxlength="2000"></textarea>
 </label>
-<button>Submit request</button>
+<button class="button" type="submit">Submit request</button>
 </form>
+<h2>Your requests</h2>
+<% if (!requests.length) { %><p class="empty">No service requests yet.</p><% } %>
 <% requests.forEach(serviceRequest=>{ %>
 <article class="panel">
 <h2><%= serviceRequest.vehicle %>
