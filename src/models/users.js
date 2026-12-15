@@ -1,6 +1,6 @@
 export async function findByEmail(db, email) {
   const { rows } = await db.query(
-    "SELECT id, password_hash FROM users WHERE email = $1",
+    "SELECT id, password_hash, role FROM users WHERE email = $1",
     [email],
   );
   return rows[0];
