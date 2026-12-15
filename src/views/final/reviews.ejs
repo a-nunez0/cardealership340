@@ -3,16 +3,17 @@
 </h1>
 <a href="/vehicles/<%= vehicle.id %>">Back to vehicle</a>
 <% if(user){ %>
+<% const ownReview = reviews.find(review => review.user_id === user.id); %>
 <form class="panel" method="post">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 <label>Rating <select name="rating">
 <% for(let i=1;i<=5;i++){ %>
-<option><%= i %>
+<option value="<%= i %>" <%= (ownReview?.rating || 5) === i ? 'selected' : '' %>><%= i %>
 </option>
 <% } %>
 </select>
 </label>
-<label>Review <textarea name="body" required maxlength="2000"><%= reviews.find(review=>review.user_id===user.id)?.body || "" %>
+<label>Review <textarea name="body" required maxlength="2000"><%= ownReview?.body || "" %>
 </textarea>
 </label>
 <button>Save review</button>

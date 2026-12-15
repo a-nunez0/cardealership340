@@ -1,4 +1,3 @@
-<p><a href="/vehicles/<%= vehicle.id %>/reviews">Vehicle reviews</a></p>
 <%- include("../partials/header") %>
 <a class="back" href="/vehicles">← All vehicles</a>
 <h1><%= title %></h1>
@@ -22,6 +21,7 @@
       <dt>Drivetrain</dt><dd><%= vehicle.drivetrain %></dd>
       <dt>Stock number</dt><dd><%= vehicle.stock_number %></dd>
     </dl>
+    <p><a href="/vehicles/<%= vehicle.id %>/reviews">Vehicle reviews</a></p>
   </section>
 </div>
 <%- include("../partials/footer") %>
