@@ -11,7 +11,7 @@ export function inquiryRoutes(db) {
   }
   return {
     contact(req, res) { const success = req.session.inquirySuccess === "contact"; if (success) delete req.session.inquirySuccess; return page(res, "contact", {}, null, success); },
-    service(req, res) { const success = req.session.inquirySuccess === "service"; if (success) delete req.session.inquirySuccess; return page(res, "service", {}, null, success); },
+    service(req, res) { if (res.locals.user) return res.redirect(303, "/requests"); const success = req.session.inquirySuccess === "service"; if (success) delete req.session.inquirySuccess; return page(res, "service", {}, null, success); },
     async inbox(_req, res) {
       const { rows } = await db.query("SELECT * FROM inquiries ORDER BY created_at DESC, id DESC");
       res.render("staff/inquiries", { title: "Manage inquiries", inquiries: rows });
@@ -27,6 +27,7 @@ export function inquiryRoutes(db) {
     },
     async submit(req, res) {
       const kind = req.path === "/contact" ? "contact" : "service";
+      if (kind === "service" && res.locals.user) return res.redirect(303, "/requests");
       const value = (name, max) => typeof req.body[name] === "string" ? req.body[name].trim().slice(0, max + 1) : "";
       const values = { name: value("name", 80), email: value("email", 254), phone: value("phone", 30), vehicle: value("vehicle", 120), message: value("message", 2000) };
       if (!values.name || values.name.length > 80 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email) || values.email.length > 254 ||

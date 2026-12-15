@@ -1,3 +1,22 @@
 <%- include("../partials/header") %>
-<h1>Service history</h1><form class="panel" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Vehicle <input name="vehicle" required maxlength="120"></label><label>Service needed <textarea name="message" required maxlength="2000"></textarea></label><button>Submit request</button></form><% requests.forEach(r=>{ %><article class="panel"><h2><%= r.vehicle %></h2><p><%= r.message %></p><p>Status: <%= r.status.replaceAll("_"," ") %></p></article><% }) %>
+<h1>Service history</h1>
+<form class="panel" method="post">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<label>Vehicle <input name="vehicle" required maxlength="120">
+</label>
+<label>Service needed <textarea name="message" required maxlength="2000">
+</textarea>
+</label>
+<button>Submit request</button>
+</form>
+<% requests.forEach(serviceRequest=>{ %>
+<article class="panel">
+<h2><%= serviceRequest.vehicle %>
+</h2>
+<p><%= serviceRequest.message %>
+</p>
+<p>Status: <%= serviceRequest.status.replaceAll("_"," ") %>
+</p>
+</article>
+<% }) %>
 <%- include("../partials/footer") %>

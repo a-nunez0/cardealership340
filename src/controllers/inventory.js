@@ -44,23 +44,23 @@ export function inventoryRoutes(db) {
     },
     async create(req, res) {
       const keys = ["category_id", "stock_number", "year", "make", "model", "mileage", "transmission", "drivetrain", "price", "description"];
-      const v = Object.fromEntries(keys.map(k => [k, field(req.body, k)]));
-      v.featured = req.body.featured === "on";
+      const vehicleData = Object.fromEntries(keys.map(key => [key, field(req.body, key)]));
+      vehicleData.featured = req.body.featured === "on";
       const categories = await inventory.staffCategories(db);
-      const valid = categories.some(c => String(c.id) === v.category_id)
-        && /^[A-Za-z0-9-]{1,20}$/.test(v.stock_number)
-        && /^\d{4}$/.test(v.year) && Number(v.year) >= 1886 && Number(v.year) <= 2100
-        && v.make.length > 0 && v.make.length <= 60 && v.model.length > 0 && v.model.length <= 60
-        && /^\d{1,9}$/.test(v.mileage) && Number(v.mileage) <= 2147483647
-        && v.transmission.length > 0 && v.transmission.length <= 30
-        && v.drivetrain.length > 0 && v.drivetrain.length <= 20
-        && /^\d{1,8}(\.\d{1,2})?$/.test(v.price) && Number(v.price) > 0
-        && v.description.length > 0 && v.description.length <= 2000;
-      if (!valid) return res.status(422).render("staff/new", { title: "Add vehicle", categories, values: v, error: "Please check all fields and try again." });
+      const valid = categories.some(c => String(c.id) === vehicleData.category_id)
+        && /^[A-Za-z0-9-]{1,20}$/.test(vehicleData.stock_number)
+        && /^\d{4}$/.test(vehicleData.year) && Number(vehicleData.year) >= 1886 && Number(vehicleData.year) <= 2100
+        && vehicleData.make.length > 0 && vehicleData.make.length <= 60 && vehicleData.model.length > 0 && vehicleData.model.length <= 60
+        && /^\d{1,9}$/.test(vehicleData.mileage) && Number(vehicleData.mileage) <= 2147483647
+        && vehicleData.transmission.length > 0 && vehicleData.transmission.length <= 30
+        && vehicleData.drivetrain.length > 0 && vehicleData.drivetrain.length <= 20
+        && /^\d{1,8}(\.\d{1,2})?$/.test(vehicleData.price) && Number(vehicleData.price) > 0
+        && vehicleData.description.length > 0 && vehicleData.description.length <= 2000;
+      if (!valid) return res.status(422).render("staff/new", { title: "Add vehicle", categories, values: vehicleData, error: "Please check all fields and try again." });
       try {
-        await inventory.createVehicle(db, v);
+        await inventory.createVehicle(db, vehicleData);
       } catch (error) {
-        if (error.code === "23505") return res.status(422).render("staff/new", { title: "Add vehicle", categories, values: v, error: "That stock number is already in use." });
+        if (error.code === "23505") return res.status(422).render("staff/new", { title: "Add vehicle", categories, values: vehicleData, error: "That stock number is already in use." });
         throw error;
       }
       req.session.flash = "Vehicle added.";

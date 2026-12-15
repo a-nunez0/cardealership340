@@ -48,7 +48,12 @@ password hashes and a role. PostgreSQL also stores the Express sessions.
 
 ## Implemented workflows
 
-- Public contact and service forms save inquiries and redirect after submission.
+- Public contact and guest service forms save inquiries and redirect after submission.
+- Signed-in service requests use `service_requests` for account-linked history and the
+  submitted → in_progress → completed workflow. Guest service inquiries remain in
+  `inquiries` because they do not have an authenticated account. Their inbox statuses
+  (new, in_progress, closed) track communication rather than repair progress.
+- Signed-in users are directed to their service history when opening the Service page.
 - Owners and employees can review inquiries and update their status at `/staff/inquiries`.
 - Owners can add vehicles and categories; staff can edit inventory and owners can delete vehicles.
 - Public inventory shows available vehicles only; staff can manage all statuses.
