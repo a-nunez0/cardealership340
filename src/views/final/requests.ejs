@@ -15,6 +15,11 @@
 </h2>
 <p><%= serviceRequest.message %>
 </p>
+<p>Submitted: <%= new Date(serviceRequest.created_at).toLocaleString() %></p>
+<p>Last updated: <%= new Date(serviceRequest.updated_at).toLocaleString() %></p>
+<% if (serviceRequest.staff_notes) { %>
+  <p>Service notes: <%= serviceRequest.staff_notes %></p>
+<% } %>
 <p>Status: <%= serviceRequest.status.replaceAll("_"," ") %>
 </p>
 </article>

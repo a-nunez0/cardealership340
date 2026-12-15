@@ -89,4 +89,6 @@ CREATE TABLE IF NOT EXISTS service_requests (
  status varchar(20) NOT NULL DEFAULT 'submitted' CHECK(status IN ('submitted','in_progress','completed')),
  created_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS staff_notes varchar(2000);
+ALTER TABLE service_requests ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
 COMMIT;

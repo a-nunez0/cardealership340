@@ -3,6 +3,8 @@
 <p>
 <a href="/staff/inventory">Inventory</a> | <a href="/staff/inquiries">Inquiries</a>
 </p>
+<p>Vehicles: <%= totals.vehicles %> | Inquiries: <%= totals.inquiries %> |
+Open service requests: <%= totals.open_requests %></p>
 <h2>Service requests (<%= requests.length %>)</h2>
 <% requests.forEach(serviceRequest =>{ %>
 <article class="panel">
@@ -10,6 +12,14 @@
 </p>
 <p><%= serviceRequest.message %>
 </p>
+<p>Submitted: <%= new Date(serviceRequest.created_at).toLocaleString() %></p>
+<form method="post" action="/staff/requests/<%= serviceRequest.id %>/notes">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <label>Service notes (visible to customer)
+    <textarea name="notes" required maxlength="2000"><%= serviceRequest.staff_notes || "" %></textarea>
+  </label>
+  <button>Save notes</button>
+</form>
 <% if(serviceRequest.status!=="completed"){ %>
 <form method="post" action="/staff/requests/<%= serviceRequest.id %>">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">

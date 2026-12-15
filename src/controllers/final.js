@@ -55,21 +55,42 @@ export function finalRoutes(app, db) {
  });
  app.get("/staff/work",requireUser,staff,formToken,
   async (req, res)=> {
- const [requests,reviews,categories,users]=await Promise.all([query(db,"SELECT s.*,currentUser.name FROM service_requests s JOIN users currentUser ON currentUser.id=s.user_id ORDER BY s.id DESC"),query(db,"SELECT r.*,currentUser.name FROM reviews r JOIN users currentUser ON currentUser.id=r.user_id ORDER BY r.id DESC"),query(db,"SELECT * FROM categories ORDER BY name"),res.locals.user.role==="owner"?query(db,"SELECT id,name,email,role FROM users ORDER BY id"):[]]);
- res.render("final/staff",{title:"Staff dashboard",requests,reviews,categories,users});
+ const [requests, reviews, categories, users, totals] = await Promise.all([
+   query(db, `SELECT service_requests.*, users.name FROM service_requests
+     JOIN users ON users.id=service_requests.user_id ORDER BY service_requests.id DESC`),
+   query(db, `SELECT reviews.*, users.name FROM reviews
+     JOIN users ON users.id=reviews.user_id ORDER BY reviews.id DESC`),
+   query(db, "SELECT * FROM categories ORDER BY name"),
+   res.locals.user.role === "owner"
+     ? query(db, "SELECT id,name,email,role,created_at FROM users ORDER BY id") : [],
+   query(db, `SELECT (SELECT count(*) FROM vehicles) AS vehicles,
+     (SELECT count(*) FROM inquiries) AS inquiries,
+     (SELECT count(*) FROM service_requests WHERE status <> 'completed') AS open_requests`)
+ ]);
+ 
+ res.render("final/staff",{title:"Staff dashboard",requests,reviews,categories,users,totals:totals[0]});
  });
  app.post("/staff/requests/:id",requireUser,staff,verifyFormToken,
   async (req, res)=> {
  const rows=await query(db,
    `UPDATE service_requests
     SET status=CASE WHEN status='submitted' THEN 'in_progress'
-    ELSE 'completed' END
+    ELSE 'completed' END, updated_at=now()
     WHERE id=$1 AND status IN ('submitted','in_progress')
     RETURNING id`,
   [id(req.params.id)]);
  if(!rows.length) throw new HttpError(409,"Request cannot advance.");
   done(req, res,"/staff/work");
  });
+ app.post("/staff/requests/:id/notes", requireUser, staff, verifyFormToken,
+  async (req, res) => {
+    const notes = field(req.body.notes, 2000);
+    const updatedRequests = await query(db,
+      "UPDATE service_requests SET staff_notes=$1, updated_at=now() WHERE id=$2 RETURNING id",
+      [notes, id(req.params.id)]);
+    if (!updatedRequests.length) throw new HttpError(404, "Request not found.");
+    done(req, res, "/staff/work");
+  });
  app.post("/staff/categories/:id/edit",requireUser,owner,verifyFormToken,
   async (req, res)=> {
  const name=field(req.body.name,50),slug=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");

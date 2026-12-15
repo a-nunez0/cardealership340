@@ -35,9 +35,9 @@ It also creates missing demo accounts whenever a demo password is configured.
 
 | Role | Demo email | Permissions |
 | --- | --- | --- |
-| Customer | customer@csemotors.example | Browse inventory and sign in to a personal account. Public registration creates customer accounts. |
-| Employee | employee@csemotors.example | Access staff inventory and edit vehicle prices, descriptions, and availability. |
-| Owner | owner@csemotors.example | Use all employee inventory actions and delete vehicle listings. |
+| Customer | customer@csemotors.example | Browse inventory, manage own reviews, submit service requests and view history and service notes. |
+| Employee | employee@csemotors.example | Edit inventory, moderate reviews, manage inquiries and service requests, and add service notes. |
+| Owner | owner@csemotors.example | All employee permissions, plus manage vehicles, categories, user roles and operational totals. |
 
 ## Database schema
 
@@ -62,7 +62,7 @@ password hashes and a role. PostgreSQL also stores the Express sessions.
 ## Known limitations
 
 - Reviews, authenticated service history, staff moderation, category editing/deletion and owner role management are implemented in source; runtime testing is pending.
-- Verify the pgAdmin ERD and current Render deployment before submission.
+- The required pgAdmin-exported ERD image has not yet been added. Verify the current Render deployment before submission.
 - Sample inventory uses illustrative vehicle photos. Photo credits and source links
   appear on the listing pages.
 
@@ -86,6 +86,7 @@ Implemented in source (runtime verification still required):
 - [x] Category edit/delete
 - [x] Customer reviews and staff moderation
 - [x] Authenticated service history and status progression
+- [x] Staff service notes and operational totals (runtime verification pending)
 - [x] Owner user role management
 - [ ] Confirm ERD and submission deliverables
 
