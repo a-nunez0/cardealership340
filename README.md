@@ -4,6 +4,8 @@ CSE Motors is a used-car dealership demo for CSE 340. Visitors can browse featur
 vehicles, filter by category, and open listings to see photos, specifications, price,
 and availability. Staff can maintain listing details from a protected inventory page.
 
+Live demo: https://cardealership340-k8wn.onrender.com
+
 ## Local setup
 
 1. Install Node.js 22 or later and create a PostgreSQL database.
@@ -41,9 +43,12 @@ It also creates missing demo accounts whenever a demo password is configured.
 
 ## Database schema
 
+Entity relationship diagram generated from the live PostgreSQL database using pgAdmin 4 (captured from the ERD canvas because the image export omitted relationship lines).
+
+![Database ERD](erd.png)
+
 [`db/schema.sql`](db/schema.sql) defines the schema. Each vehicle belongs to a category
-and may have multiple photos. Deleting a vehicle cascades to its photos. Category
-deletion is restricted while vehicles reference the category. Accounts store bcrypt
+and may have multiple photos. Deleting a vehicle cascades to its photos. When an owner deletes a category, its vehicles are reassigned to the protected Others category before deletion. Accounts store bcrypt
 password hashes and a role. PostgreSQL also stores the Express sessions.
 
 ## Implemented workflows
@@ -61,14 +66,13 @@ password hashes and a role. PostgreSQL also stores the Express sessions.
 
 ## Known limitations
 
-- Reviews, authenticated service history, staff moderation, category editing/deletion and owner role management are implemented in source; runtime testing is pending.
-- The required pgAdmin-exported ERD image has not yet been added. Verify the current Render deployment before submission.
+- The free Render service may experience cold starts and its database is subject to free-plan expiration.
 - Sample inventory uses illustrative vehicle photos. Photo credits and source links
   appear on the listing pages.
 
 ## Project progress checklist
 
-Implemented in source (runtime verification still required):
+Implementation and final manual testing:
 - [x] MVC, PostgreSQL, EJS and Express
 - [x] Login, registration, password hashing and sessions
 - [x] Role-based access and CSRF form tokens
@@ -79,15 +83,16 @@ Implemented in source (runtime verification still required):
 - [x] Peer review: redirect after inquiry submission
 - [x] Peer review: available-only public inventory
 - [x] Peer review: automated tests, CI and README refresh
-- [x] Public inventory pagination (six vehicles per page)
+- [x] Public inventory pagination (eight vehicles per page)
 - [x] One-time flash messages for successful staff actions
-- [ ] Verify CI and deployed workflows on Render
+- [x] Verify CI and deployed workflows on Render
 - [ ] Compare remaining features with original assignment rubric
 - [x] Category edit/delete
 - [x] Customer reviews and staff moderation
 - [x] Authenticated service history and status progression
-- [x] Staff service notes and operational totals (runtime verification pending)
+- [x] Staff service notes and operational totals
 - [x] Owner user role management
-- [ ] Confirm ERD and submission deliverables
+- [x] Generate pgAdmin ERD and add it to the repository
+- [ ] Record presentation and submit deliverables
 
 Final demo: sign in as a customer, open a vehicle review page, submit a review and service request; sign in as employee to advance the request and moderate reviews; sign in as owner to manage categories and user roles. The assignment demo password is configured through DEMO_PASSWORD.
