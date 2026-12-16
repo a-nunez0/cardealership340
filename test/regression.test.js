@@ -45,11 +45,16 @@ test("login rejects wrong password and establishes session for valid credentials
   const bcrypt = (await import("bcryptjs")).default;
   const password = "example-password";
   const hash = await bcrypt.hash(password, 4);
-  const routes = accountRoutes({query:async()=>({rows:[{id:7,password_hash:hash}]})},"sid");
+  let role = "customer";
+  const routes = accountRoutes({query:async()=>({rows:[{id:7,password_hash:hash,role}]})},"sid");
   const req = {body:{email:"test@example.com",password:"wrong-password"},session:{regenerate(cb){cb();},save(cb){cb();}}};
   await routes.login(req,{status(code){assert.equal(code,401);return this;},render(){}});
   assert.equal(req.session.userId,undefined);
   req.body.password=password;
-  await routes.login(req,{redirect(code,path){assert.equal(code,303);assert.equal(path,"/account");}});
+  await routes.login(req,{redirect(code,path){assert.equal(code,303);assert.equal(path,"/vehicles");}});
   assert.equal(req.session.userId,7);
+  for (role of ["employee", "owner"]) {
+    await routes.login(req,{redirect(code,path){assert.equal(code,303);assert.equal(path,"/staff/work");}});
+    assert.equal(req.session.userId,7);
+  }
 });
