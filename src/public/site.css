@@ -86,3 +86,11 @@ textarea { min-height: 6rem; resize: vertical; }
 input[type="checkbox"] { width: auto; }
 form label > input[type="checkbox"] { display: inline; margin: 0; }
 .category-add { margin: 1rem 0; }
+
+/* Compact category management rows. */
+.category-row { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; }
+.category-row form:first-child { display: flex; align-items: center; gap: .75rem; flex: 1; min-width: 0; }
+.category-row label { flex: 1; min-width: 0; }
+.category-row form + form, .category-row form .button, .category-row label > input { margin: 0; }
+.category-row .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 32rem) { .category-row { flex-wrap: wrap; } .category-row form:first-child { flex-basis: 100%; } }

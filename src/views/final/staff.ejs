@@ -34,10 +34,10 @@ Open service requests: <%= totals.open_requests %></p>
 <% if(user.role==="owner"){ %>
 <h2>Categories</h2>
 <% categories.forEach(category =>{ %>
-<article class="panel">
+<article class="panel category-row">
 <form method="post" action="/staff/categories/<%= category.id %>/edit">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-<label>Name <input name="name" value="<%= category.name %>" required maxlength="50">
+<label><span class="sr-only">Category name</span><input name="name" value="<%= category.name %>" required maxlength="50">
 </label>
 <button class="button" type="submit">Save</button>
 </form>
