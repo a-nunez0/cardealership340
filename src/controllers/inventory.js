@@ -9,12 +9,17 @@ export function inventoryRoutes(db) {
     return vehicle;
   }
 
-  function editPage(res, vehicle, values = vehicle, error = null, status = 200) {
+  async function editPage(res, vehicle, values = vehicle, error = null, status = 200) {
     return res.status(status).render("staff/edit", {
       title: "Edit vehicle", vehicle, values, error, availabilityOptions,
+      categories: res.locals?.user?.role === 'owner' ? await inventory.staffCategories(db) : [],
     });
   }
 
+  function validImage(url) {
+    if (!url) return true;
+    try { const p = new URL(url); return url.length <= 2000 && p.protocol === "https:" && !p.username && !p.password; } catch { return false; }
+  }
   return {
     async home(_req, res) {
       const [vehicles, categories] = await Promise.all([inventory.featured(db), inventory.categories(db)]);
@@ -45,9 +50,10 @@ export function inventoryRoutes(db) {
     async create(req, res) {
       const keys = ["category_id", "stock_number", "year", "make", "model", "mileage", "transmission", "drivetrain", "price", "description"];
       const vehicleData = Object.fromEntries(keys.map(key => [key, field(req.body, key)]));
+      vehicleData.image_url = field(req.body, 'image_url');
       vehicleData.featured = req.body.featured === "on";
       const categories = await inventory.staffCategories(db);
-      const valid = categories.some(c => String(c.id) === vehicleData.category_id)
+      const valid = validImage(vehicleData.image_url) && categories.some(c => String(c.id) === vehicleData.category_id)
         && /^[A-Za-z0-9-]{1,20}$/.test(vehicleData.stock_number)
         && /^\d{4}$/.test(vehicleData.year) && Number(vehicleData.year) >= 1886 && Number(vehicleData.year) <= 2100
         && vehicleData.make.length > 0 && vehicleData.make.length <= 60 && vehicleData.model.length > 0 && vehicleData.model.length <= 60
@@ -88,6 +94,12 @@ export function inventoryRoutes(db) {
       const description = field(req.body, "description");
       const availability = field(req.body, "availability");
       const values = { price, description, availability };
+      if (res.locals?.user?.role === "owner") {
+        values.category_id = field(req.body, "category_id");
+        values.image_url = field(req.body, "image_url");
+        const categories = await inventory.staffCategories(db);
+        if (!categories.some(c => String(c.id) === values.category_id) || !validImage(values.image_url)) return editPage(res, vehicle, values, "Choose a valid category and HTTPS image URL.", 422);
+      }
       if (!/^\d{1,8}(\.\d{1,2})?$/.test(price) || Number(price) <= 0
         || !description || description.length > 2000 || !availabilityOptions.includes(availability)) {
         return editPage(res, vehicle, values, "Enter a positive price, a description, and a valid availability.", 422);

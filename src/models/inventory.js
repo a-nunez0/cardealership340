@@ -41,7 +41,17 @@ export async function vehicleImages(db, id) {
   return rows;
 }
 
-export async function updateVehicle(db, id, { price, description, availability }) {
+export async function updateVehicle(db, id, { price, description, availability, category_id, image_url }) {
+  if (category_id !== undefined) {
+    const { rowCount } = await db.query(`WITH changed AS (
+      UPDATE vehicles SET price=$1, description=$2, availability=$3, category_id=$5 WHERE id=$4 RETURNING id, year, make, model
+    ), added AS (
+      INSERT INTO vehicle_images (vehicle_id,url,alt_text,sort_order)
+      SELECT id,$6,concat(year,' ',make,' ',model), COALESCE((SELECT min(sort_order)-1 FROM vehicle_images WHERE vehicle_id=changed.id),0)
+      FROM changed WHERE $6 <> '' AND NOT EXISTS (SELECT 1 FROM vehicle_images WHERE vehicle_id=changed.id AND url=$6)
+    ) SELECT id FROM changed`, [price,description,availability,id,category_id,image_url || ""]);
+    return rowCount === 1;
+  }
   const { rowCount } = await db.query(
     "UPDATE vehicles SET price = $1, description = $2, availability = $3 WHERE id = $4",
     [price, description, availability, id],
@@ -66,8 +76,8 @@ export async function createCategory(db, name, slug) {
 
 export async function createVehicle(db, v) {
   const { rows } = await db.query(
-    "INSERT INTO vehicles (category_id, stock_number, year, make, model, mileage, transmission, drivetrain, price, description, availability, featured) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'available',$11) RETURNING id",
-    [v.category_id, v.stock_number, v.year, v.make, v.model, v.mileage, v.transmission, v.drivetrain, v.price, v.description, v.featured]
+     `WITH created AS (INSERT INTO vehicles (category_id, stock_number, year, make, model, mileage, transmission, drivetrain, price, description, availability, featured) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'available',$11) RETURNING id,year,make,model), photo AS (INSERT INTO vehicle_images (vehicle_id,url,alt_text) SELECT id,$12,concat(year,' ',make,' ',model) FROM created WHERE $12 <> '') SELECT id FROM created`,
+    [v.category_id, v.stock_number, v.year, v.make, v.model, v.mileage, v.transmission, v.drivetrain, v.price, v.description, v.featured, v.image_url || '']
   );
   return rows[0].id;
 }

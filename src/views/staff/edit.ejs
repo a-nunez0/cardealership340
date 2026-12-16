@@ -16,6 +16,17 @@
         <option value="<%= option %>" <% if (values.availability === option) { %>selected<% } %>><%= option %></option>
       <% } %>
     </select>
+    <% if (user.role === "owner") { %>
+    <label for="category_id">Category</label>
+    <select id="category_id" name="category_id" required>
+      <% for (const c of categories) { %><option value="<%= c.id %>" <%= String(values.category_id) === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% } %>
+    </select>
+    <label for="image_url">Image URL (optional)</label>
+    <input id="image_url" name="image_url" type="url" maxlength="2000" placeholder="https://example.com/car.jpg" value="<%= values === vehicle ? '' : (values.image_url || '') %>">
+    <p>Use a direct HTTPS image link you have permission to use.</p>
+    
+    <p>Leave blank to keep existing photos.</p>
+    <% } %>
     <button class="button">Save changes</button>
   </form>
   <% if (user.role === "owner") { %>
