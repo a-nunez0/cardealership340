@@ -9,9 +9,10 @@
       <button class="button">Save category</button>
     </form>
 </section>
-<p>Move vehicles to another category before deleting a category.</p>
+<p>Deleting a category moves its vehicles to Others. Others is hidden from public filters.</p>
 <h2>Existing categories</h2>
 <% categories.forEach(category =>{ %>
+<% if(category.slug === "others"){ %><article class="panel category-row">Others — permanent fallback category</article><% } else { %>
 <article class="panel category-row">
 <form method="post" action="/staff/categories/<%= category.id %>/edit">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
@@ -24,5 +25,5 @@
 <button class="button danger" type="submit">Delete</button>
 </form>
 </article>
-<% }) %>
+<% } }) %>
 <%- include("../partials/footer") %>

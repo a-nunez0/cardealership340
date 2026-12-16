@@ -100,16 +100,24 @@ export function finalRoutes(app, db) {
  app.post("/staff/categories/:id/edit",requireUser,owner,verifyFormToken,
   async (req, res)=> {
  const name=field(req.body.name,50),slug=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-  if(!slug) throw new HttpError(422,"Invalid category.");
- try { await query(db,"UPDATE categories SET name=$1,slug=$2 WHERE id=$3",
+  if(!slug || slug==="others") throw new HttpError(422,"Invalid category.");
+ try { await query(db,"UPDATE categories SET name=$1,slug=$2 WHERE id=$3 AND slug<> 'others'",
   [name,slug,id(req.params.id)]);
  } catch(e){if(e.code==="23505") throw new HttpError(409,"Category already exists.");
   throw e;} done(req, res,"/staff/categories");
  });
  app.post("/staff/categories/:id/delete",requireUser,owner,verifyFormToken,
   async (req, res)=> {
- try {const deleted=await query(db,"DELETE FROM categories WHERE id=$1 AND NOT EXISTS (SELECT 1 FROM vehicles WHERE category_id=$1) RETURNING id",
-  [id(req.params.id)]); if(!deleted.length) throw new HttpError(409,"Category is in use or does not exist.");} catch(e){if(e.code==="23503") throw new HttpError(409,"Move vehicles out of this category first.");throw e;} done(req, res,"/staff/categories");
+ const client=await db.connect();
+ try {
+  await client.query("BEGIN");
+  const target=await client.query("SELECT id FROM categories WHERE id=$1 AND slug<>'others' FOR UPDATE",[id(req.params.id)]);
+  if(!target.rowCount) throw new HttpError(409,"Category cannot be deleted.");
+  await client.query("UPDATE vehicles SET category_id=(SELECT id FROM categories WHERE slug='others') WHERE category_id=$1",[id(req.params.id)]);
+  await client.query("DELETE FROM categories WHERE id=$1",[id(req.params.id)]);
+  await client.query("COMMIT");
+ } catch(e) {await client.query("ROLLBACK");throw e;} finally {client.release();}
+ done(req, res,"/staff/categories");
  });
  app.post("/staff/users/:id/role",requireUser,owner,verifyFormToken,
   async (req, res)=> {

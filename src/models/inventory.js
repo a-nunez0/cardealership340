@@ -9,7 +9,7 @@ const listing = `
 `;
 
 export async function categories(db) {
-  const { rows } = await db.query("SELECT name, slug FROM categories ORDER BY name");
+  const { rows } = await db.query("SELECT name, slug FROM categories WHERE slug <> 'others' ORDER BY name");
   return rows;
 }
 

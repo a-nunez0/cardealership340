@@ -59,6 +59,7 @@ try {
   const client = await db.connect();
   try {
     await client.query("BEGIN");
+    await client.query("INSERT INTO categories (name, slug) VALUES ('Others', 'others') ON CONFLICT (slug) DO NOTHING");
     await client.query("UPDATE categories SET name = $1 WHERE slug = $2 AND name = $3 AND NOT EXISTS (SELECT 1 FROM categories WHERE name = $1)", ["Sedans", "cars", "Cars"]);
     const inventorySeed = await client.query(
       "INSERT INTO seed_history (name) VALUES ($1) ON CONFLICT DO NOTHING RETURNING name",
