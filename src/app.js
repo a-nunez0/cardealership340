@@ -34,14 +34,14 @@ export default function createApp({ db, secret, production = false }) {
   app.locals.money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
   app.use((_req, res, next) => {
     res.set({
-      "Content-Security-Policy": "default-src 'self'; img-src 'self' https://upload.wikimedia.org; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+      "Content-Security-Policy": "default-src 'self'; img-src 'self' https:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "same-origin",
     });
     next();
   });
   app.use(express.static(fileURLToPath(new URL("./public", import.meta.url))));
-  app.use(express.urlencoded({ extended: false, limit: "16kb", parameterLimit: 12 }));
+  app.use(express.urlencoded({ extended: false, limit: "16kb", parameterLimit: 24 }));
   app.use(session({
     name: cookieName,
     secret,
@@ -99,7 +99,7 @@ export default function createApp({ db, secret, production = false }) {
       title: `Error ${status}`,
       status,
       message: error instanceof HttpError ? error.message
-        : status === 500 ? "Something went wrong. Please try again later." : "This request could not be processed.",
+        : status === 500 ? "Something went wrong. Please try again later." : status === 413 ? "The submitted form is too large or contains too many fields." : "This request could not be processed.",
     });
   });
 
