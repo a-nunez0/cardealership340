@@ -86,7 +86,7 @@ Implementation and final manual testing:
 - [x] Public inventory pagination (eight vehicles per page)
 - [x] One-time flash messages for successful staff actions
 - [x] Verify CI and deployed workflows on Render
-- [ ] Compare remaining features with original assignment rubric
+- [x] Compare remaining features with original assignment rubric
 - [x] Category edit/delete
 - [x] Customer reviews and staff moderation
 - [x] Authenticated service history and status progression
