@@ -107,6 +107,22 @@ try {
         );
       }
     }
+    const extraPhotoSeed = await client.query(
+      "INSERT INTO seed_history (name) VALUES ($1) ON CONFLICT DO NOTHING RETURNING name",
+      ["extra-inventory-photos-v1"],
+    );
+    if (extraPhotoSeed.rowCount) {
+      for (const [stock, file, author] of [["CM-105","2019 Honda Accord 1.5T Sport, 1.4.20.jpg","Ghostofakina"],["CM-106","2019 Chevrolet Silverado LT Trail Boss front NYIAS 2019.jpg","Kevauto"],["CM-107","2019 Toyota RAV4 LE 2.5L front 4.14.19.jpg","Kevauto"],["CM-108","2019 Chrysler Pacifica Touring L, front 7.4.19.jpg","Kevauto"]]) {
+        const { image, source } = photoLinks(file);
+        await client.query(
+          `INSERT INTO vehicle_images (vehicle_id, url, alt_text, credit, source_url)
+           SELECT v.id, $2, concat(v.year, ' ', v.make, ' ', v.model), $3, $4
+           FROM vehicles v WHERE v.stock_number = $1
+           AND NOT EXISTS (SELECT 1 FROM vehicle_images i WHERE i.vehicle_id = v.id)`,
+          [stock, image, author + " · CC BY-SA 4.0", source],
+        );
+      }
+    }
     if (passwordHash) {
       for (const role of ["owner", "employee", "customer"]) {
         await client.query(
