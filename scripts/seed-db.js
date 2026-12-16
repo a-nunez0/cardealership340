@@ -35,6 +35,13 @@ const listings = [
   },
 ];
 
+const extraListings = [
+  { category: "Sedans", slug: "cars", stock: "CM-105", make: "Honda", model: "Accord", mileage: 61200, drivetrain: "FWD", price: 18900, description: "Comfortable midsize sedan with automatic transmission." },
+  { category: "Trucks", slug: "trucks", stock: "CM-106", make: "Chevrolet", model: "Silverado", mileage: 78400, drivetrain: "4WD", price: 28500, description: "Full-size pickup with four-wheel drive and a spacious cabin." },
+  { category: "SUVs", slug: "suvs", stock: "CM-107", make: "Toyota", model: "RAV4", mileage: 58300, drivetrain: "AWD", price: 23900, description: "Versatile compact SUV with generous cargo space." },
+  { category: "Vans", slug: "vans", stock: "CM-108", make: "Chrysler", model: "Pacifica", mileage: 69500, drivetrain: "FWD", price: 21500, description: "Family minivan with three rows of seating and sliding doors." },
+];
+
 function photoLinks(fileName) {
   const file = fileName.replaceAll(" ", "_");
   const hash = createHash("md5").update(file).digest("hex");
@@ -78,6 +85,26 @@ try {
             [rows[0].id, image, `2019 ${item.make} ${item.model}`, `${item.author} · CC BY-SA 4.0`, source],
           );
         }
+      }
+    }
+    const extraSeed = await client.query(
+      "INSERT INTO seed_history (name) VALUES ($1) ON CONFLICT DO NOTHING RETURNING name",
+      ["extra-inventory-v1"],
+    );
+    if (extraSeed.rowCount) {
+      for (const item of extraListings) {
+        await client.query(
+          "INSERT INTO categories (name, slug) VALUES ($1, $2) ON CONFLICT (slug) DO NOTHING",
+          [item.category, item.slug],
+        );
+        const { rows } = await client.query(
+          `INSERT INTO vehicles
+             (category_id, stock_number, year, make, model, mileage, transmission, drivetrain, price, description, featured)
+           SELECT id, $2, 2019, $3, $4, $5, 'Automatic', $6, $7, $8, true
+           FROM categories WHERE slug = $1
+           ON CONFLICT (stock_number) DO NOTHING RETURNING id`,
+          [item.slug, item.stock, item.make, item.model, item.mileage, item.drivetrain, item.price, item.description],
+        );
       }
     }
     if (passwordHash) {
