@@ -1,0 +1,28 @@
+<%- include("../partials/header") %>
+<a class="back" href="/staff/inventory">← Manage inventory</a>
+<h1>Categories</h1>
+<section class="panel form-panel"><h2>Add category</h2>
+    <form method="post" action="/staff/categories">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label for="category-name">Category name</label>
+      <input id="category-name" name="name" maxlength="50" required placeholder="SUV">
+      <button class="button">Save category</button>
+    </form>
+</section>
+<p>Move vehicles to another category before deleting a category.</p>
+<h2>Existing categories</h2>
+<% categories.forEach(category =>{ %>
+<article class="panel category-row">
+<form method="post" action="/staff/categories/<%= category.id %>/edit">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<label><span class="sr-only">Category name</span><input name="name" value="<%= category.name %>" required maxlength="50">
+</label>
+<button class="button" type="submit">Save</button>
+</form>
+<form method="post" action="/staff/categories/<%= category.id %>/delete">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<button class="button danger" type="submit">Delete</button>
+</form>
+</article>
+<% }) %>
+<%- include("../partials/footer") %>

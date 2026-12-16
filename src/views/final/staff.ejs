@@ -4,6 +4,7 @@
 <a class="button" href="/staff/inventory">Manage inventory</a>
 <a class="button" href="/staff/inquiries">Manage inquiries</a>
 <a class="button" href="/staff/reviews">Manage reviews</a>
+<% if(user.role==="owner"){ %><a class="button" href="/staff/categories">Categories</a><% } %>
 </div>
 <p>Vehicles: <%= totals.vehicles %> | Inquiries: <%= totals.inquiries %> |
 Open service requests: <%= totals.open_requests %></p>
@@ -32,21 +33,6 @@ Open service requests: <%= totals.open_requests %></p>
 </article>
 <% }) %>
 <% if(user.role==="owner"){ %>
-<h2>Categories</h2>
-<% categories.forEach(category =>{ %>
-<article class="panel category-row">
-<form method="post" action="/staff/categories/<%= category.id %>/edit">
-<input type="hidden" name="_csrf" value="<%= csrfToken %>">
-<label><span class="sr-only">Category name</span><input name="name" value="<%= category.name %>" required maxlength="50">
-</label>
-<button class="button" type="submit">Save</button>
-</form>
-<form method="post" action="/staff/categories/<%= category.id %>/delete">
-<input type="hidden" name="_csrf" value="<%= csrfToken %>">
-<button class="button danger" type="submit">Delete</button>
-</form>
-</article>
-<% }) %>
 <h2>Users</h2>
 <% users.forEach(account =>{ %>
 <article class="panel">

@@ -79,7 +79,7 @@ export function inventoryRoutes(db) {
       const result = await inventory.createCategory(db, name, slug);
       if (!result) throw new HttpError(409, "That category already exists.");
       req.session.flash = "Category added.";
-      res.redirect(303, "/staff/inventory");
+      res.redirect(303, "/staff/categories");
     },
     async staff(_req, res) {
       const vehicles = await inventory.browse(db, null, true);

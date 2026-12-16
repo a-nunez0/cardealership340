@@ -60,12 +60,13 @@ export function finalRoutes(app, db) {
       ORDER BY r.id DESC`);
     res.render("final/staff-reviews",{title:"Manage reviews",reviews});
   });
+ app.get("/staff/categories",requireUser,owner,formToken,
+  async (_req,res)=>res.render("final/categories",{title:"Categories",categories:await query(db,"SELECT * FROM categories ORDER BY name")}));
  app.get("/staff/work",requireUser,staff,formToken,
   async (req, res)=> {
- const [requests, categories, users, totals] = await Promise.all([
+ const [requests, users, totals] = await Promise.all([
    query(db, `SELECT service_requests.*, users.name FROM service_requests
      JOIN users ON users.id=service_requests.user_id ORDER BY service_requests.id DESC`),
-   query(db, "SELECT * FROM categories ORDER BY name"),
    res.locals.user.role === "owner"
      ? query(db, "SELECT id,name,email,role,created_at FROM users ORDER BY id") : [],
    query(db, `SELECT (SELECT count(*) FROM vehicles) AS vehicles,
@@ -73,7 +74,7 @@ export function finalRoutes(app, db) {
      (SELECT count(*) FROM service_requests WHERE status <> 'completed') AS open_requests`)
  ]);
  
- res.render("final/staff",{title:"Staff dashboard",requests,categories,users,totals:totals[0]});
+ res.render("final/staff",{title:"Staff dashboard",requests,users,totals:totals[0]});
  });
  app.post("/staff/requests/:id",requireUser,staff,verifyFormToken,
   async (req, res)=> {
@@ -103,12 +104,12 @@ export function finalRoutes(app, db) {
  try { await query(db,"UPDATE categories SET name=$1,slug=$2 WHERE id=$3",
   [name,slug,id(req.params.id)]);
  } catch(e){if(e.code==="23505") throw new HttpError(409,"Category already exists.");
-  throw e;} done(req, res,"/staff/work");
+  throw e;} done(req, res,"/staff/categories");
  });
  app.post("/staff/categories/:id/delete",requireUser,owner,verifyFormToken,
   async (req, res)=> {
- try {await query(db,"DELETE FROM categories WHERE id=$1",
-  [id(req.params.id)]);} catch(e){if(e.code==="23503") throw new HttpError(409,"Move vehicles out of this category first.");throw e;} done(req, res,"/staff/work");
+ try {const deleted=await query(db,"DELETE FROM categories WHERE id=$1 AND NOT EXISTS (SELECT 1 FROM vehicles WHERE category_id=$1) RETURNING id",
+  [id(req.params.id)]); if(!deleted.length) throw new HttpError(409,"Category is in use or does not exist.");} catch(e){if(e.code==="23503") throw new HttpError(409,"Move vehicles out of this category first.");throw e;} done(req, res,"/staff/categories");
  });
  app.post("/staff/users/:id/role",requireUser,owner,verifyFormToken,
   async (req, res)=> {

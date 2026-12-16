@@ -1,18 +1,12 @@
 <%- include("../partials/header") %>
 <h1>Manage inventory</h1>
-<p><a class="button" href="/staff/inquiries">Manage inquiries</a></p>
+<div class="dashboard-links">
+<a class="button" href="/staff/inquiries">Manage inquiries</a>
 <% if (user.role === "owner") { %>
-  <p><a class="button" href="/staff/inventory/new">Add vehicle</a></p>
-  <details class="panel category-add">
-    <summary>Add category</summary>
-    <form method="post" action="/staff/categories">
-      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-      <label for="category-name">Category name</label>
-      <input id="category-name" name="name" maxlength="50" required placeholder="SUV">
-      <button class="button">Save category</button>
-    </form>
-  </details>
+<a class="button" href="/staff/inventory/new">Add vehicle</a>
+<a class="button" href="/staff/categories">Categories</a>
 <% } %>
+</div>
 <% if (!vehicles.length) { %><p class="empty">There are no listings to manage.</p><% } %>
 <ul class="staff-list">
   <% for (const vehicle of vehicles) { %>
