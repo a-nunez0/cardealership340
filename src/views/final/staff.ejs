@@ -3,6 +3,7 @@
 <div class="dashboard-links">
 <a class="button" href="/staff/inventory">Manage inventory</a>
 <a class="button" href="/staff/inquiries">Manage inquiries</a>
+<a class="button" href="/staff/reviews">Manage reviews</a>
 </div>
 <p>Vehicles: <%= totals.vehicles %> | Inquiries: <%= totals.inquiries %> |
 Open service requests: <%= totals.open_requests %></p>
@@ -28,18 +29,6 @@ Open service requests: <%= totals.open_requests %></p>
 <button class="button" type="submit"><%= serviceRequest.status === "submitted" ? "Mark in progress" : "Mark completed" %></button>
 </form>
 <% } %>
-</article>
-<% }) %>
-<h2>Reviews (<%= reviews.length %>)</h2>
-<% if (!reviews.length) { %><p class="empty">No reviews yet.</p><% } %>
-<% reviews.forEach(review =>{ %>
-<article class="panel">
-<p><%= review.name %> — <%= review.rating %>/5 — <%= review.body %>
-</p>
-<form method="post" action="/reviews/<%= review.id %>/delete">
-<input type="hidden" name="_csrf" value="<%= csrfToken %>">
-<button class="button danger" type="submit">Delete review</button>
-</form>
 </article>
 <% }) %>
 <% if(user.role==="owner"){ %>

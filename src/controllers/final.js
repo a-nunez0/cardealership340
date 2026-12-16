@@ -42,7 +42,7 @@ export function finalRoutes(app, db) {
  const rows=await query(db,"DELETE FROM reviews WHERE id=$1 AND (user_id=$2 OR $3::boolean) RETURNING vehicle_id",
   [id(req.params.id),currentUser.id,currentUser.role!=="customer"]);
  if(!rows.length) throw new HttpError(404,"Review not found.");
- done(req, res,currentUser.role==="customer"?"/vehicles/"+rows[0].vehicle_id+"/reviews":"/staff/work");
+ done(req, res,currentUser.role==="customer"?"/vehicles/"+rows[0].vehicle_id+"/reviews":"/staff/reviews");
  });
  app.get("/requests",requireUser,formToken,
   async (req, res)=>res.render("final/requests",{title:"Service history",requests:await query(db,"SELECT * FROM service_requests WHERE user_id=$1 ORDER BY id DESC",
@@ -53,13 +53,18 @@ export function finalRoutes(app, db) {
   [res.locals.user.id,field(req.body.vehicle,120),field(req.body.message,2000)]);
   done(req, res,"/requests");
  });
+ app.get("/staff/reviews",requireUser,staff,formToken,
+  async (_req,res)=> {
+    const reviews=await query(db,`SELECT r.*, u.name, concat(v.year, ' ', v.make, ' ', v.model) AS vehicle
+      FROM reviews r JOIN users u ON u.id=r.user_id JOIN vehicles v ON v.id=r.vehicle_id
+      ORDER BY r.id DESC`);
+    res.render("final/staff-reviews",{title:"Manage reviews",reviews});
+  });
  app.get("/staff/work",requireUser,staff,formToken,
   async (req, res)=> {
- const [requests, reviews, categories, users, totals] = await Promise.all([
+ const [requests, categories, users, totals] = await Promise.all([
    query(db, `SELECT service_requests.*, users.name FROM service_requests
      JOIN users ON users.id=service_requests.user_id ORDER BY service_requests.id DESC`),
-   query(db, `SELECT reviews.*, users.name FROM reviews
-     JOIN users ON users.id=reviews.user_id ORDER BY reviews.id DESC`),
    query(db, "SELECT * FROM categories ORDER BY name"),
    res.locals.user.role === "owner"
      ? query(db, "SELECT id,name,email,role,created_at FROM users ORDER BY id") : [],
@@ -68,7 +73,7 @@ export function finalRoutes(app, db) {
      (SELECT count(*) FROM service_requests WHERE status <> 'completed') AS open_requests`)
  ]);
  
- res.render("final/staff",{title:"Staff dashboard",requests,reviews,categories,users,totals:totals[0]});
+ res.render("final/staff",{title:"Staff dashboard",requests,categories,users,totals:totals[0]});
  });
  app.post("/staff/requests/:id",requireUser,staff,verifyFormToken,
   async (req, res)=> {

@@ -72,7 +72,7 @@ export async function createVehicle(db, v) {
   return rows[0].id;
 }
 
-export async function browsePage(db, category, page, size = 6) {
+export async function browsePage(db, category, page, size = 8) {
   const filter = " WHERE ($1::text IS NULL OR c.slug = $1) AND v.availability = 'available'";
   const { rows: counts } = await db.query("SELECT count(*) AS total FROM vehicles v JOIN categories c ON c.id = v.category_id" + filter, [category]);
   const totalPages = Math.max(1, Math.ceil(Number(counts[0].total) / size));

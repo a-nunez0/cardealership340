@@ -1,0 +1,15 @@
+<%- include("../partials/header") %>
+<a class="back" href="/staff/work">← Staff dashboard</a>
+<h1>Reviews (<%= reviews.length %>)</h1>
+<% if (!reviews.length) { %><p class="empty">No reviews yet.</p><% } %>
+<% reviews.forEach(review =>{ %>
+<article class="panel">
+<p><%= review.name %> — <%= review.vehicle %> — <%= review.rating %>/5 — <%= review.body %>
+</p>
+<form method="post" action="/reviews/<%= review.id %>/delete">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<button class="button danger" type="submit">Delete review</button>
+</form>
+</article>
+<% }) %>
+<%- include("../partials/footer") %>
