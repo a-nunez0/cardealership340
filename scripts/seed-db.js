@@ -10,7 +10,7 @@ if (demoPassword && !validPassword(demoPassword)) {
 
 const listings = [
   {
-    category: "Cars", slug: "cars", stock: "CM-101", make: "Toyota", model: "Camry LE",
+    category: "Sedans", slug: "cars", stock: "CM-101", make: "Toyota", model: "Camry LE",
     mileage: 64750, drivetrain: "FWD", price: 16900,
     description: "A midsize sedan with a roomy cabin and a comfortable automatic transmission.",
     photo: "2019 Toyota Camry LE.jpg", author: "Kevauto",
@@ -52,6 +52,7 @@ try {
   const client = await db.connect();
   try {
     await client.query("BEGIN");
+    await client.query("UPDATE categories SET name = $1 WHERE slug = $2 AND name = $3 AND NOT EXISTS (SELECT 1 FROM categories WHERE name = $1)", ["Sedans", "cars", "Cars"]);
     const inventorySeed = await client.query(
       "INSERT INTO seed_history (name) VALUES ($1) ON CONFLICT DO NOTHING RETURNING name",
       ["sample-inventory"],

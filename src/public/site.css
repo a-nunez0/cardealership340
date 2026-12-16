@@ -34,7 +34,7 @@ h2 { letter-spacing: -.025em; }
 .categories { display: flex; flex-wrap: wrap; gap: .55rem; margin-block: 1rem; }
 .categories a { border: 1px solid var(--line); border-radius: 2rem; padding: .4rem .8rem; text-decoration: none; background: #fff; }
 .categories [aria-current] { background: var(--accent); color: white; border-color: var(--accent); }
-.vehicle-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+.vehicle-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
 .vehicle-card, .panel { background: #fff; border: 1px solid var(--line); border-radius: .75rem; }
 .vehicle-card { overflow: hidden; }
 .vehicle-card img, .photo-placeholder { aspect-ratio: 16 / 10; object-fit: cover; }
