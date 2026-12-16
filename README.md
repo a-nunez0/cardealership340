@@ -6,6 +6,8 @@ and availability. Staff can maintain listing details from a protected inventory 
 
 Live demo: https://cardealership340-k8wn.onrender.com
 
+Final presentation: https://youtu.be/1rZK_KoYXeI?si=tUSY3TpprVmjSzEj
+
 ## Local setup
 
 1. Install Node.js 22 or later and create a PostgreSQL database.
@@ -93,6 +95,6 @@ Implementation and final manual testing:
 - [x] Staff service notes and operational totals
 - [x] Owner user role management
 - [x] Generate pgAdmin ERD and add it to the repository
-- [ ] Record presentation and submit deliverables
+- [x] Record presentation and submit deliverables
 
 Final demo: sign in as a customer, open a vehicle review page, submit a review and service request; sign in as employee to advance the request and moderate reviews; sign in as owner to manage categories and user roles. The assignment demo password is configured through DEMO_PASSWORD.
